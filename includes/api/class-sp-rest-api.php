@@ -853,6 +853,63 @@ if ( ! class_exists( 'SP_REST_API' ) ) :
 		}
 
 		/**
+		 * Get the events of a calendar, limited to fields that are safe to expose publicly.
+		 *
+		 * @param array           $object Details of current post.
+		 * @param string          $field_name Name of field.
+		 * @param WP_REST_Request $request Current request
+		 *
+		 * @return mixed
+		 */
+		public static function get_calendar_data( $object, $field_name, $request ) {
+			$events = self::get_post_data( $object, $field_name, $request );
+
+			if ( ! is_array( $events ) ) {
+				return $events;
+			}
+
+			$fields = array_flip(
+				array(
+					'ID',
+					'post_author',
+					'post_date',
+					'post_date_gmt',
+					'post_content',
+					'post_title',
+					'post_excerpt',
+					'post_status',
+					'comment_status',
+					'ping_status',
+					'post_name',
+					'post_modified',
+					'post_modified_gmt',
+					'post_parent',
+					'guid',
+					'menu_order',
+					'post_type',
+					'post_mime_type',
+					'comment_count',
+				)
+			);
+
+			$data = array();
+
+			foreach ( $events as $key => $event ) {
+				$values = array_intersect_key( get_object_vars( $event ), $fields );
+
+				// Never expose the content of password protected events.
+				if ( ! empty( $event->post_password ) ) {
+					$values['post_content'] = '';
+					$values['post_excerpt'] = '';
+				}
+
+				$data[ $key ] = $values;
+			}
+
+			return $data;
+		}
+
+		/**
 		 * Get meta key of a field
 		 */
 		public static function meta_key( $field_name, $type = null ) {
