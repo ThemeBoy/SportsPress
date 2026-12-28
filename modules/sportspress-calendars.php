@@ -164,7 +164,7 @@ if ( ! class_exists( 'SportsPress_Calendars' ) ) :
 				'sp_calendar',
 				'data',
 				array(
-					'get_callback' => 'SP_REST_API::get_post_data',
+					'get_callback' => 'SP_REST_API::get_calendar_data',
 					'schema'       => array(
 						'description' => esc_attr__( 'Events', 'sportspress' ),
 						'type'        => 'array',
